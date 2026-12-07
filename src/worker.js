@@ -72,5 +72,5 @@ app.post('/v1/reconcile', async (c, next) => {
   if (cachedPayTo !== c.env.PAY_TO) { paid = paymentMiddleware({ 'POST /v1/reconcile': { accepts: { scheme: 'exact', network: NETWORK, payTo: c.env.PAY_TO, price: `$${PRICE}` }, description: 'Base USDC transfer evidence reconciliation', mimeType: 'application/json', serviceName: 'ReceiptProof' } }, x402); cachedPayTo = c.env.PAY_TO; }
   const response = await paid(c, next); if (response) return response;
 });
-app.post('/v1/reconcile', c => { const report = c.get('report'); return c.json(report || sample); });
+app.post('/v1/reconcile', c => { const report = c.get('report'); if (report && c.req.header('payment-signature')) console.info(JSON.stringify({ event: 'receiptproof_report_delivered', checked_tx_hash: report.evidence?.tx_hash || null, verdict: report.verdict, matching_log_indices: report.evidence?.matching_log_indices || [] })); return c.json(report || sample); });
 export default { fetch: app.fetch, async scheduled(controller) { const result = await Promise.allSettled([rpc('eth_chainId', [])]); console.info(JSON.stringify({ event: 'receiptproof_dependency_check', cron: controller.cron, status: result[0].status === 'fulfilled' ? 'ok' : 'unavailable' })); } };
