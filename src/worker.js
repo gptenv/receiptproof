@@ -43,6 +43,7 @@ async function reconcile(input) {
   const expectedAtomic = toAtomic(input.expected_usdc);
   if (!expectedAtomic || BigInt(expectedAtomic) <= 0n) throw Object.assign(new Error('expected_usdc must be a positive decimal amount with up to six places.'), { status: 400 });
   if (input.token && !isAddress(input.token)) throw Object.assign(new Error('token must be a 20-byte EVM address.'), { status: 400 });
+  if (input.log_index !== undefined && (!Number.isInteger(input.log_index) || input.log_index < 0)) throw Object.assign(new Error('log_index must be a non-negative integer.'), { status: 400 });
   const token = (input.token || USDC).toLowerCase();
   if (token !== USDC.toLowerCase()) throw Object.assign(new Error('Only canonical Base USDC is supported.'), { status: 400 });
   const receipt = await rpc('eth_getTransactionReceipt', [input.tx_hash]);
